@@ -21,13 +21,18 @@ Each panel runs a real search on a freshly generated graph:
 
 - **Click** a panel to restart its search from that point
 - **Double-click** a panel, or press **1** to **6**, to fill the page with it; repeat or press **Esc** to go back
-- **Space** pauses
+- The first click also starts the music
+- **Space** pauses the drawing and the music
 
 With reduced motion turned on in your system settings, the page shows a still picture.
 
+## Music
+
+The page plays “Homesickness” by Emahoy Tsegué-Maryam Guèbrou, from *Éthiopiques, Vol. 21*, through [Spotify's](https://open.spotify.com/track/5VWm9OgwSJYcfE8lj2j2TM) embedded player. The recording is not part of this repository. Visitors who are not signed in to Spotify may hear only a short preview.
+
 ## How it works
 
-Everything is in `index.html`: plain JavaScript, no libraries, no build step. The searches draw black ink to small canvases. A WebGL shader then prints them as three transparent inks, slightly out of register, with grain, wobble and halftone dots.
+Everything is in `index.html`: plain JavaScript, no build step. The only thing it loads from elsewhere is the Spotify player. The searches draw black ink to small canvases. A WebGL shader then prints them as three transparent inks, slightly out of register, with grain, wobble and halftone dots.
 
 To run it locally, open `index.html` in a browser.
 

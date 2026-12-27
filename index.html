@@ -10,10 +10,23 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#efefed}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+#music{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));padding:10px 10px 0;background:#efefed;color:#1b1b1b;border:2px solid #1b1b1b;font:13px/1.4 'Courier New',Courier,monospace}
+#music iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+#music p{margin:0;padding:9px 48px 10px 2px}
+#music a{color:inherit}
+#music button{position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:22px/1 'Courier New',monospace;cursor:pointer}
+#music.small{width:48px;height:48px;padding:0;border-radius:50%;overflow:hidden}
+#music.small #player,#music.small p{position:absolute;left:0;top:60px;width:300px;visibility:hidden}
+#music :focus-visible{outline:3px solid #1b1b1b;outline-offset:-3px}
 </style>
 </head>
 <body>
 <canvas id="view" role="img" aria-label="Six animated ink drawings of graph searches in a shifting grid"></canvas>
+<aside id="music" aria-label="Music">
+<div id="player"><div id="embed"></div></div>
+<p>“Homesickness” by <a href="https://open.spotify.com/track/5VWm9OgwSJYcfE8lj2j2TM" target="_blank" rel="noopener">Emahoy Tsegué-Maryam Guèbrou</a>, from Éthiopiques, Vol. 21</p>
+<button id="fold" aria-label="Hide the player" aria-expanded="true">–</button>
+</aside>
 <script>
 {
 'use strict';
@@ -355,9 +368,30 @@ view.addEventListener('click',e=>{const q=hit(e);if(!q||still.matches||e.detail>
 const fill=i=>{full=full===i?-1:i;relay();if(still.matches){split=goal2.slice();move=1;paint()}};
 view.addEventListener('dblclick',e=>{const q=hit(e);if(q)fill(q.i)});
 addEventListener('keydown',e=>{const k=+e.key;if(k>=1&&k<=6)fill(k-1);else if(e.key==='Escape'&&full>=0)fill(full);
- else if(e.key===' '){e.preventDefault();hold=!hold}});
+ else if(e.key===' '&&!(e.target.closest&&e.target.closest('#music'))){e.preventDefault();hold=!hold}});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(fit,180)});
 fit();requestAnimationFrame(tick);
+}
+</script>
+<script>
+{
+// Music: Spotify's own embedded player. The first click or key on the page asks it to play, since browsers do not let a page start sound by itself.
+const TRACK='5VWm9OgwSJYcfE8lj2j2TM',box=document.getElementById('music'),fold=document.getElementById('fold');
+let ctl=null,wanted=false,asked=false,paused=true,held=false;
+window.onSpotifyIframeApiReady=api=>{
+ if(ctl||!document.getElementById('embed'))return;
+ api.createController(document.getElementById('embed'),{uri:'spotify:track:'+TRACK,width:'100%',height:80},c=>{
+  ctl=c;c.addListener('playback_update',e=>{paused=e.data.isPaused});c.addListener('ready',()=>{if(wanted){wanted=false;c.play()}});
+ });
+};
+const plain=()=>{const d=document.getElementById('embed');if(ctl||!d)return;const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/track/'+TRACK;f.title='Homesickness by Emahoy Tsegué-Maryam Guèbrou, on Spotify';f.allow='autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture';d.replaceWith(f)};
+const api=document.createElement('script');api.src='https://open.spotify.com/embed/iframe-api/v1';api.async=true;api.onerror=plain;document.body.append(api);
+const ask=e=>{if(asked||box.contains(e.target))return;asked=true;ctl?ctl.play():wanted=true};
+document.getElementById('view').addEventListener('click',ask);
+addEventListener('keydown',e=>{
+ if(e.key===' '&&!box.contains(e.target)){if(ctl&&!paused){held=true;ctl.pause()}else if(ctl&&held){held=false;ctl.resume()}}      // space stills the drawing and the music together
+ else if(e.key>='1'&&e.key<='6')ask(e)});
+fold.addEventListener('click',()=>{const small=box.classList.toggle('small');fold.textContent=small?'♪':'–';fold.setAttribute('aria-expanded',!small);fold.setAttribute('aria-label',small?'Show the player':'Hide the player')});
 }
 </script>
 </body>
